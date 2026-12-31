@@ -6,7 +6,7 @@ self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('message', e => { if (e.data === 'yenile') { harita = null; hAnahtar = null; } });
 const db = (ad, depo) => new Promise((ok, no) => { const r = indexedDB.open(ad, 1); r.onupgradeneeded = () => depo.forEach(d => r.result.createObjectStore(d)); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
 const al = (d, s, k) => new Promise((ok, no) => { const q = d.transaction(s).objectStore(s).get(k); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); });
-async function coz(ad, k) { const r = await fetch(KOK + 'v/' + ad + '.bin'); if (!r.ok) throw Error('yok'); const b = new Uint8Array(await r.arrayBuffer()); return crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12) }, k, b.slice(12)); }
+async function coz(ad, k) { const r = await fetch(KOK + 'v/' + ad + '.bin', { cache: 'no-cache' }); if (!r.ok) throw Error('yok'); const b = new Uint8Array(await r.arrayBuffer()); return crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12) }, k, b.slice(12)); }
 async function ver(yol) {
   try {
     if (!hAnahtar) { const d = await db('vefajet-anahtar', ['k']); hAnahtar = await al(d, 'k', 'a'); d.close(); }
